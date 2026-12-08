@@ -47,14 +47,15 @@ button{cursor:pointer}
 .tl-head{color:var(--muted);margin-bottom:4px}
 .tl-axis{position:relative;height:16px}
 .tl-axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.tl-row{height:22px;border-top:1px solid #f0f2f7}
+.tl-row{height:34px;border-top:1px solid #f0f2f7}
 .tl-label{display:grid;grid-template-columns:100px 150px 56px 1fr;gap:8px;align-items:center;white-space:nowrap;overflow:hidden;padding-right:10px}
 .tl-cols{font-weight:600;color:#414a5e}
 .tl-track{position:relative;height:100%;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/60 * 4 - 1px),#eef1f7 calc(100%/60 * 4 - 1px),#eef1f7 calc(100%/60 * 4));}
-.tl-bar{position:absolute;top:9px;height:4px;border-radius:2px;opacity:.55}
-.tl-dot,.tl-end{position:absolute;top:50%;width:9px;height:9px;transform:translate(-50%,-50%)}
+.tl-bar{position:absolute;top:19px;height:4px;border-radius:2px;opacity:.55}
+.tl-dot,.tl-end{position:absolute;top:21px;width:9px;height:9px;transform:translate(-50%,-50%)}
 .tl-dot{border-radius:50%}
 .tl-end{transform:translate(-50%,-50%) rotate(45deg);border-radius:2px;background:#fff;border:2px solid}
+.wk-lbl{position:absolute;top:0;transform:translateX(-50%);font-size:12px;font-weight:600;line-height:14px;color:var(--text-primary);white-space:nowrap}
 .tl-year{position:absolute;top:0;bottom:0;border-left:1px dashed #94a3b8}
 .mo-row{height:16px;margin-bottom:2px}
 .tl-axis .mo{transform:none;text-align:center;border-left:1px solid #cbd2e0;overflow:hidden;font-weight:600;color:#414a5e}
@@ -236,9 +237,11 @@ function mrtAttrs(item, project, base){
     if (r.rtsW != null) endW = r.rtsW < r.sraW ? r.rtsW + 53 : r.rtsW;
     const bar = endW != null ? `<div class="tl-bar" style="left:${pct(r.sraW)}%;width:${(endW - r.sraW) / AX * 100}%;background:${col}"></div>` : '';
     const end = endW != null ? `<div class="tl-end" style="left:${pct(endW)}%;border-color:${col}" title="RTS W${r.rtsW}"></div>` : '';
-    const note = endW == null ? `<span class="muted" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:11px">RTS 미입력</span>` : '';
+    const close = endW != null && (endW - r.sraW) < 4;
+    const lbls = `<span class="wk-lbl" style="left:${pct(r.sraW)}%;${close ? 'transform:translateX(-100%);padding-right:6px;' : ''}">W${r.sraW}</span>` +
+      (endW != null ? `<span class="wk-lbl" style="left:${pct(endW)}%;${close ? 'transform:none;padding-left:6px;' : ''}">W${r.rtsW}</span>` : '');    const note = endW == null ? `<span class="muted" style="position:absolute;right:6px;top:21px;transform:translateY(-50%);font-size:11px">RTS 미입력</span>` : '';
     return `<div class="tl-row"><div class="tl-label" title="${esc(r.project)} / ${esc(r.item)}"><span${mrtAttrs(r.item, r.project, "muted")}>${esc(r.project)}</span><b${mrtAttrs(r.item, r.project, "")}>${esc(r.item)}</b><span class="pill" style="background:${col}">${esc(r.sales)}</span><span class="muted">${esc(r.type)}</span></div>` +
-      `<div class="tl-track"><div class="tl-year" style="left:${53 / AX * 100}%"></div>${bar}` +
+      `<div class="tl-track"><div class="tl-year" style="left:${53 / AX * 100}%"></div>${bar}${lbls}` +
       `<div class="tl-dot" style="left:${pct(r.sraW)}%;background:${col}" title="SRA W${r.sraW}"></div>${end}${note}</div></div>`;
   }).join('');
   $('#timeline').innerHTML = data.length ? head + body : '<div class="muted">해당 데이터 없음</div>';
